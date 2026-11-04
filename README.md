@@ -6,6 +6,8 @@
 
 Student support platform focused on forum discussion, counseling workflows, resource access, and academic progress visibility.
 
+**Project maintainer:** [Syed Muhammad Ali Naqvi](https://github.com/AliShah1029384756), **FAST-NUCES BSCS graduate (2022–2026)**. This repository is part of my software engineering and EdTech portfolio. See the [project case study](https://alishah1029384756.github.io/AliShah1029384756/projects/educonnect.html) and [professional portfolio](https://alishah1029384756.github.io/AliShah1029384756/).
+
 ## Open This First
 
 1. `app.js` - Application bootstrap and middleware registration
