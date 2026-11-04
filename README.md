@@ -122,4 +122,3 @@ EduConnect/
 - Maintainer: Syed Muhammad Ali Naqvi
 - GitHub: https://github.com/AliShah1029384756
 
-Last verified: April 1, 2026
