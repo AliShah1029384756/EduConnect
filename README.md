@@ -1,6 +1,6 @@
 # EduConnect
 
-> **Browser preview:** [EduConnect student-support preview](https://alishah1029384756.github.io/AliShah1029384756/demos/#edu) — standalone sample-data preview; not connected to the original backend.
+> **Browser preview:** [EduConnect student-support preview](https://alishah1029384756.github.io/AliShah1029384756/demos/educonnect/) — standalone interactive sample-data demo; authentication, email and backend are not connected.
 
 
 ![Type](https://img.shields.io/badge/Type-Full--Stack%20Web%20Application-0ea5e9)
