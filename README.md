@@ -125,3 +125,7 @@ EduConnect/
 - Maintainer: Syed Muhammad Ali Naqvi
 - GitHub: https://github.com/AliShah1029384756
 
+## Portfolio Directory
+
+- **Projects and case studies:** https://alishah1029384756.github.io/AliShah1029384756/projects.html
+- **Interactive demos gallery:** https://alishah1029384756.github.io/AliShah1029384756/demos/
