@@ -129,3 +129,52 @@ EduConnect/
 
 - **Projects and case studies:** https://alishah1029384756.github.io/AliShah1029384756/projects.html
 - **Interactive demos gallery:** https://alishah1029384756.github.io/AliShah1029384756/demos/
+
+
+## Source audit correction (23 Dec 2026)
+
+The source audit has clarified several important implementation boundaries that were not explicit enough in the earlier README:
+
+- `app.js` attempts a Mongoose connection when `MONGODB_URI` is configured, but feature controllers import `db` from `utils/store.js`. That module contains in-memory arrays/maps; no Mongoose models or database-backed feature queries were found. **Users, posts, sessions, bookmarks and tracker entries are not persisted in MongoDB and reset when the process restarts.**
+- Authentication uses bcryptjs and JWT bearer tokens (8-hour expiry). The auth controller and middleware fall back to the literal `dev-secret` if `JWT_SECRET` is missing.
+- Public signup allows the user to select the counselor role without approval. A seeded admin account with hard-coded credentials exists in `utils/store.js`; remove and rotate it before deployment.
+- Nodemailer is declared but no transporter/send operation exists. Mail routes/controllers return placeholder messages. Forgot-password creates a process-local reset token but neither returns nor emails it, while the UI claims a reset link was sent.
+- Multer limits uploads to 5 MB but does not validate MIME/content type; uploads are stored in the publicly served `public/uploads` directory.
+- CORS is configured without an explicit origin allowlist. Some frontend modules render content through `innerHTML`; perform a complete output-encoding review.
+- Admin UI offers role value `user`, while the backend accepts only `student`, `counselor`, and `admin`.
+- `npm test` is a placeholder that exits with “no test specified”; no automated test suite was found.
+- GitHub Pages demo is disconnected sample data, not the backend. Production API deployment is not established.
+
+### API overview
+
+| Feature | Routes |
+|---|---|
+| Auth | POST `/api/auth/signup`, `/signin`, `/forgot-password`, `/reset-password`; GET `/check-token` |
+| Forum | GET `/api/forum/all`; POST `/api/forum`; DELETE `/api/forum/:id` |
+| Counseling | GET/POST `/api/counseling`; PUT/DELETE `/api/counseling/:id` |
+| Profile | GET/PUT `/api/profile`; POST `/api/profile/upload` |
+| Resources | GET `/api/resources`, `/bookmarks`; POST `/bookmark/:id` |
+| Tracker | GET/POST `/api/tracker`; GET `/api/tracker/summary` |
+| Admin | GET `/api/admin/dashboard`, `/users`, `/sessions`; PUT `/users/:id/role`; DELETE `/users/:id` |
+| Mail placeholders | POST `/api/mail/confirm-session`, `/api/mail/reset-password` |
+| Health | GET `/health` |
+
+### Verified dependencies
+
+Express ^4.21.2; Mongoose ^7.8.7; bcryptjs ^2.4.3; jsonwebtoken ^9.0.0; express-async-handler ^1.2.0; dotenv ^16.5.0; helmet ^8.1.0; express-rate-limit ^7.5.0; express-mongo-sanitize ^2.2.0; xss-clean ^0.1.4; hpp ^0.2.3; cors ^2.8.5; cookie-parser ^1.4.7; multer ^1.4.5-lts.2; nodemailer ^6.9.1; nodemon ^3.1.10. Frontend: HTML/CSS/vanilla JS and Bootstrap 5.3.0 CDN. These are package declarations; Nodemailer is not functionally integrated.
+
+### Security and readiness
+
+This is a learning/prototype project, not production-ready student-data software. Priority gaps: in-memory feature store, JWT secret fallback, hard-coded admin credentials, counselor self-registration, incomplete password-reset/email, broad CORS, missing upload content validation, authorization/privacy review, frontend XSS review, and absent automated tests.
+
+### Local setup
+
+```bash
+git clone https://github.com/AliShah1029384756/EduConnect.git
+cd EduConnect
+npm install
+```
+
+Copy `.env.example` to `.env`, set `PORT=5000`, a real `MONGODB_URI` if needed, a strong `JWT_SECRET`, and `NODE_ENV=development`. Start with `npm run dev` or `npm start`; open `http://localhost:5000`. Note that feature data still uses the in-memory store.
+
+**Verification:** Source reviewed; no runtime/API/security/mobile QA was run in this documentation pass. No standalone LICENSE file was found in the inspected root. Exact solo/team contribution should be confirmed before formal CV/interview claims.
