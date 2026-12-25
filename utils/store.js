@@ -32,27 +32,37 @@ const resources = [
   }
 ];
 
+const adminEmail = String(process.env.EDUCONNECT_ADMIN_EMAIL || '').trim().toLowerCase();
+const adminPassword = process.env.EDUCONNECT_ADMIN_PASSWORD || '';
+let initialAdmin = null;
+
+if (adminEmail || adminPassword) {
+  if (!adminEmail || adminPassword.length < 12) {
+    throw new Error('Set both EDUCONNECT_ADMIN_EMAIL and EDUCONNECT_ADMIN_PASSWORD (at least 12 characters) to bootstrap an administrator.');
+  }
+
+  initialAdmin = {
+    _id: 'u1',
+    name: 'Platform Administrator',
+    email: adminEmail,
+    passwordHash: bcrypt.hashSync(adminPassword, 10),
+    role: 'admin',
+    bio: 'Platform administrator',
+    imageUrl: ''
+  };
+}
+
 const db = {
-  users: [
-    {
-      _id: 'u1',
-      name: 'Admin User',
-      email: 'admin@educonnect.com',
-      passwordHash: bcrypt.hashSync('Admin@123', 10),
-      role: 'admin',
-      bio: 'Platform administrator',
-      imageUrl: ''
-    }
-  ],
-  posts: [
+  users: initialAdmin ? [initialAdmin] : [],
+  posts: initialAdmin ? [
     {
       _id: 'p1',
       title: 'Welcome to EduConnect Forum',
       description: 'Introduce yourself and share your academic goals for this semester.',
-      authorId: 'u1',
+      authorId: initialAdmin._id,
       createdAt: now - 86400000
     }
-  ],
+  ] : [],
   sessions: [],
   resources,
   trackers: {},
