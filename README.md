@@ -114,7 +114,7 @@ EduConnect/
 - Current state: Full-stack learning/prototype codebase; source reviewed.
 - Feature data uses in-memory arrays/maps and resets when the server process restarts; the configured Mongoose connection is not used by feature controllers for persistence.
 - Important security and workflow gaps remain; this project is **not production-ready for real student or counseling data**. The hard-coded admin account, public counselor self-registration and JWT fallback have been addressed in the security remediation branch; persistence, authorization coverage, uploads, email/reset flow and other gaps still require work.
-- No automated test suite was found; `npm test` is a placeholder.
+- Automated security-policy and authentication API integration tests are now present; see the verification update below.
 - Production backend deployment and end-to-end runtime verification are not established.
 
 ## Security Notes
@@ -177,7 +177,7 @@ Express ^4.21.2; Mongoose ^7.8.7; bcryptjs ^2.4.3; jsonwebtoken ^9.0.0; express-
 
 ### Security and readiness
 
-This is a learning/prototype project, not production-ready student-data software. Priority gaps: in-memory feature store, JWT secret fallback, hard-coded admin credentials, counselor self-registration, incomplete password-reset/email, broad CORS, missing upload content validation, authorization/privacy review, frontend XSS review, and absent automated tests.
+This is a learning/prototype project, not production-ready student-data software. Priority gaps: in-memory feature store, previous JWT fallback, hard-coded admin credentials and counselor self-registration (addressed on the security branch), incomplete password-reset/email, broad CORS, missing upload content validation, authorization/privacy review, frontend XSS review, and absent automated tests.
 
 ### Local setup
 
@@ -190,3 +190,12 @@ npm install
 Copy `.env.example` to `.env`, set `PORT=5000`, a real `MONGODB_URI` if needed, a strong `JWT_SECRET`, and `NODE_ENV=development`. Start with `npm run dev` or `npm start`; open `http://localhost:5000`. Note that feature data still uses the in-memory store.
 
 **Verification:** Source reviewed; no runtime/API/security/mobile QA was run in this documentation pass. No standalone LICENSE file was found in the inspected root. Exact solo/team contribution should be confirmed before formal CV/interview claims.
+
+
+## Automated verification update — 25 December 2026
+
+- Added `tests/authApi.integration.test.js` using Node's built-in test runner, Express and the real `/api/auth` routes.
+- HTTP tests cover privileged-role injection during signup, missing required fields, duplicate email, incorrect-password signin, JWT verification and `/check-token`.
+- Added GitHub Actions CI at `.github/workflows/backend-tests.yml`.
+- GitHub Actions completed successfully: **10/10 tests passed** (5 HTTP/API integration tests and 5 security-policy unit tests).
+- Tests use the prototype's in-memory store; they do not prove durable database persistence, email/reset delivery, upload safety, complete authorization, production CORS or deployment readiness.
