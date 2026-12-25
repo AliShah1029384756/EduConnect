@@ -1,4 +1,5 @@
 const bcrypt = require('bcryptjs');
+const { readAdminBootstrapConfig } = require('./adminBootstrap');
 
 const now = Date.now();
 
@@ -32,27 +33,28 @@ const resources = [
   }
 ];
 
+const adminConfig = readAdminBootstrapConfig();
+const initialAdmin = adminConfig ? {
+  _id: 'u1',
+  name: 'Platform Administrator',
+  email: adminConfig.email,
+  passwordHash: bcrypt.hashSync(adminConfig.password, 10),
+  role: 'admin',
+  bio: 'Platform administrator',
+  imageUrl: ''
+} : null;
+
 const db = {
-  users: [
-    {
-      _id: 'u1',
-      name: 'Admin User',
-      email: 'admin@educonnect.com',
-      passwordHash: bcrypt.hashSync('Admin@123', 10),
-      role: 'admin',
-      bio: 'Platform administrator',
-      imageUrl: ''
-    }
-  ],
-  posts: [
+  users: initialAdmin ? [initialAdmin] : [],
+  posts: initialAdmin ? [
     {
       _id: 'p1',
       title: 'Welcome to EduConnect Forum',
       description: 'Introduce yourself and share your academic goals for this semester.',
-      authorId: 'u1',
+      authorId: initialAdmin._id,
       createdAt: now - 86400000
     }
-  ],
+  ] : [],
   sessions: [],
   resources,
   trackers: {},

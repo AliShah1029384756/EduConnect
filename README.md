@@ -65,7 +65,7 @@ These are source-present workflow areas, not evidence of complete persistence, p
 npm install
 ```
 
-Copy `.env.example` to `.env` and configure a strong, unique `JWT_SECRET` and `PORT=5000`. `MONGODB_URI` may be configured for the connection attempt, but feature controllers currently use the in-memory store rather than MongoDB-backed models.
+Copy `.env.example` to `.env`, set a unique `JWT_SECRET` of at least 32 characters, and set `PORT=5000`. To bootstrap an initial administrator, set both `EDUCONNECT_ADMIN_EMAIL` and a unique `EDUCONNECT_ADMIN_PASSWORD` of at least 12 characters. `MONGODB_URI` may be configured for the connection attempt, but feature controllers currently use the in-memory store rather than MongoDB-backed models.
 
 Start the local server:
 
@@ -113,15 +113,16 @@ EduConnect/
 
 - Current state: Full-stack learning/prototype codebase; source reviewed.
 - Feature data uses in-memory arrays/maps and resets when the server process restarts; the configured Mongoose connection is not used by feature controllers for persistence.
-- Important security and workflow gaps remain; this project is **not production-ready for real student or counseling data**.
-- No automated test suite was found; `npm test` is a placeholder.
+- Important security and workflow gaps remain; this project is **not production-ready for real student or counseling data**. The hard-coded admin account, public counselor self-registration and JWT fallback have been addressed in the security remediation branch; persistence, authorization coverage, uploads, email/reset flow and other gaps still require work.
+- Automated security-policy and authentication API integration tests are now present; see the verification update below.
 - Production backend deployment and end-to-end runtime verification are not established.
 
 ## Security Notes
 
-- Keep credentials in `.env` only
-- Never commit production secrets
-- Validate role/auth middleware before deployment
+- Keep all credentials in `.env` or the deployment secret store; never commit real secrets.
+- Configure a strong `JWT_SECRET` (32+ characters) before startup.
+- Configure both `EDUCONNECT_ADMIN_EMAIL` and `EDUCONNECT_ADMIN_PASSWORD` to bootstrap the first administrator; do not reuse demo credentials.
+- Public registration creates student accounts only; an authenticated administrator grants counselor access.
 
 ## Useful References
 
@@ -147,8 +148,8 @@ EduConnect/
 The source audit has clarified several important implementation boundaries that were not explicit enough in the earlier README:
 
 - `app.js` attempts a Mongoose connection when `MONGODB_URI` is configured, but feature controllers import `db` from `utils/store.js`. That module contains in-memory arrays/maps; no Mongoose models or database-backed feature queries were found. **Users, posts, sessions, bookmarks and tracker entries are not persisted in MongoDB and reset when the process restarts.**
-- Authentication uses bcryptjs and JWT bearer tokens (8-hour expiry). The auth controller and middleware fall back to the literal `dev-secret` if `JWT_SECRET` is missing.
-- Public signup allows the user to select the counselor role without approval. A seeded admin account with hard-coded credentials exists in `utils/store.js`; remove and rotate it before deployment.
+- Authentication uses bcryptjs and JWT bearer tokens (8-hour expiry). The server now refuses to start unless `JWT_SECRET` is configured with at least 32 characters; signing and verification no longer use a hard-coded fallback.
+- Public signup now assigns the `student` role only. Counselor/admin access must be granted by an administrator. The hard-coded demo administrator has been removed; an initial admin is created only when both `EDUCONNECT_ADMIN_EMAIL` and `EDUCONNECT_ADMIN_PASSWORD` are configured.
 - Nodemailer is declared but no transporter/send operation exists. Mail routes/controllers return placeholder messages. Forgot-password creates a process-local reset token but neither returns nor emails it, while the UI claims a reset link was sent.
 - Multer limits uploads to 5 MB but does not validate MIME/content type; uploads are stored in the publicly served `public/uploads` directory.
 - CORS is configured without an explicit origin allowlist. Some frontend modules render content through `innerHTML`; perform a complete output-encoding review.
@@ -176,7 +177,7 @@ Express ^4.21.2; Mongoose ^7.8.7; bcryptjs ^2.4.3; jsonwebtoken ^9.0.0; express-
 
 ### Security and readiness
 
-This is a learning/prototype project, not production-ready student-data software. Priority gaps: in-memory feature store, JWT secret fallback, hard-coded admin credentials, counselor self-registration, incomplete password-reset/email, broad CORS, missing upload content validation, authorization/privacy review, frontend XSS review, and absent automated tests.
+This is a learning/prototype project, not production-ready student-data software. Priority gaps: in-memory feature store, previous JWT fallback, hard-coded admin credentials and counselor self-registration (addressed on the security branch), incomplete password-reset/email, broad CORS, missing upload content validation, authorization/privacy review, frontend XSS review, and absent automated tests.
 
 ### Local setup
 
@@ -189,3 +190,12 @@ npm install
 Copy `.env.example` to `.env`, set `PORT=5000`, a real `MONGODB_URI` if needed, a strong `JWT_SECRET`, and `NODE_ENV=development`. Start with `npm run dev` or `npm start`; open `http://localhost:5000`. Note that feature data still uses the in-memory store.
 
 **Verification:** Source reviewed; no runtime/API/security/mobile QA was run in this documentation pass. No standalone LICENSE file was found in the inspected root. Exact solo/team contribution should be confirmed before formal CV/interview claims.
+
+
+## Automated verification update — 25 December 2026
+
+- Added `tests/authApi.integration.test.js` using Node's built-in test runner, Express and the real `/api/auth` routes.
+- HTTP tests cover privileged-role injection during signup, missing required fields, duplicate email, incorrect-password signin, JWT verification and `/check-token`.
+- Added GitHub Actions CI at `.github/workflows/backend-tests.yml`.
+- GitHub Actions completed successfully: **10/10 tests passed** (5 HTTP/API integration tests and 5 security-policy unit tests).
+- Tests use the prototype's in-memory store; they do not prove durable database persistence, email/reset delivery, upload safety, complete authorization, production CORS or deployment readiness.

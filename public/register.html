@@ -23,13 +23,7 @@
         <label class="form-label">Password</label>
         <input id="password" type="password" class="form-control" required title="Password" aria-label="Password">
       </div>
-      <div class="mb-3">
-        <label class="form-label">Role</label>
-        <select id="role" class="form-select" title="Role" aria-label="Role">
-          <option value="student">Student</option>
-          <option value="counselor">Counselor</option>
-        </select>
-      </div>
+      <p class="form-text mb-3">New accounts start as students. Counselor access is assigned by a platform administrator.</p>
       <button type="submit" class="btn btn-primary w-100">Sign Up</button>
       <div class="text-center mt-3">
         <a href="login.html">Already have an account? Sign in</a>
@@ -45,8 +39,7 @@
         const payload = {
           name: document.getElementById('name').value.trim(),
           email: document.getElementById('email').value.trim(),
-          password: document.getElementById('password').value,
-          role: document.getElementById('role').value
+          password: document.getElementById('password').value
         };
         const data = await register(payload);
         window.location.href = data.user.role === 'admin' ? 'admin.html' : 'forum.html';
