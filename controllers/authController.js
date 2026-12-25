@@ -2,6 +2,7 @@ const asyncHandler = require('express-async-handler');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const { db, createId, publicUser } = require('../utils/store');
+const { getPublicSignupRole } = require('../utils/authPolicy');
 
 const resetTokens = new Map();
 
@@ -26,7 +27,7 @@ const signUp = asyncHandler(async (req, res) => {
     return res.status(409).json({ message: 'Email already registered' });
   }
 
-  const safeRole = 'student';
+  const safeRole = getPublicSignupRole();
   const user = {
     _id: createId('u'),
     name: String(name).trim(),
