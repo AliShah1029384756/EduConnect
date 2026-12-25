@@ -1,4 +1,5 @@
 const bcrypt = require('bcryptjs');
+const { readAdminBootstrapConfig } = require('./adminBootstrap');
 
 const now = Date.now();
 
@@ -32,25 +33,16 @@ const resources = [
   }
 ];
 
-const adminEmail = String(process.env.EDUCONNECT_ADMIN_EMAIL || '').trim().toLowerCase();
-const adminPassword = process.env.EDUCONNECT_ADMIN_PASSWORD || '';
-let initialAdmin = null;
-
-if (adminEmail || adminPassword) {
-  if (!adminEmail || adminPassword.length < 12) {
-    throw new Error('Set both EDUCONNECT_ADMIN_EMAIL and EDUCONNECT_ADMIN_PASSWORD (at least 12 characters) to bootstrap an administrator.');
-  }
-
-  initialAdmin = {
-    _id: 'u1',
-    name: 'Platform Administrator',
-    email: adminEmail,
-    passwordHash: bcrypt.hashSync(adminPassword, 10),
-    role: 'admin',
-    bio: 'Platform administrator',
-    imageUrl: ''
-  };
-}
+const adminConfig = readAdminBootstrapConfig();
+const initialAdmin = adminConfig ? {
+  _id: 'u1',
+  name: 'Platform Administrator',
+  email: adminConfig.email,
+  passwordHash: bcrypt.hashSync(adminConfig.password, 10),
+  role: 'admin',
+  bio: 'Platform administrator',
+  imageUrl: ''
+} : null;
 
 const db = {
   users: initialAdmin ? [initialAdmin] : [],
