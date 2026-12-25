@@ -5,7 +5,7 @@
 
 ![Type](https://img.shields.io/badge/Type-Full--Stack%20Web%20Application-0ea5e9)
 ![Domain](https://img.shields.io/badge/Domain-Education%20Support-16a34a)
-![Status](https://img.shields.io/badge/Status-Active%20Development-f59e0b)
+![Status](https://img.shields.io/badge/Status-Prototype%20%7C%20Source%20Reviewed-f59e0b)
 
 Student support platform focused on forum discussion, counseling workflows, resource access, and academic progress visibility.
 
@@ -33,13 +33,15 @@ EduConnect addresses this by providing a unified, role-aware workflow for studen
 
 ## Core Features
 
-1. Authentication and access control
-2. Forum and community threads
+1. Authentication and role-handling prototype
+2. Forum and community routes
 3. Counseling request workflow
 4. Resource discovery and bookmarking
-5. Progress tracker and analytics
-6. Profile management
-7. Admin monitoring dashboard
+5. Progress tracker and summary endpoints
+6. Profile management and image upload
+7. Admin monitoring endpoints
+
+These are source-present workflow areas, not evidence of complete persistence, production security or successful end-to-end operation.
 
 ## Tech Stack
 
@@ -47,7 +49,7 @@ EduConnect addresses this by providing a unified, role-aware workflow for studen
 - Data storage: process-local in-memory arrays/maps; feature records are not persisted to MongoDB.
 - Frontend: HTML, CSS, JavaScript (served via Express)
 - Security-related dependencies: Helmet, rate limiting, Mongo sanitization, XSS-clean and HPP are declared; their presence does not establish production security.
-- Utilities: JWT, bcryptjs, nodemailer, multer
+- Utilities: JWT, bcryptjs, nodemailer (declared; email sending is not implemented), multer
 
 ## Architecture Snapshot
 
