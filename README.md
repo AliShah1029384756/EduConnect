@@ -44,9 +44,9 @@ EduConnect addresses this by providing a unified, role-aware workflow for studen
 ## Tech Stack
 
 - Backend: Node.js, Express.js
-- Database: MongoDB (via Mongoose)
+- Data storage: process-local in-memory arrays/maps; feature records are not persisted to MongoDB.
 - Frontend: HTML, CSS, JavaScript (served via Express)
-- Security: Helmet, rate limiting, mongo sanitize, XSS clean, HPP
+- Security-related dependencies: Helmet, rate limiting, Mongo sanitization, XSS-clean and HPP are declared; their presence does not establish production security.
 - Utilities: JWT, bcryptjs, nodemailer, multer
 
 ## Architecture Snapshot
@@ -61,16 +61,23 @@ EduConnect addresses this by providing a unified, role-aware workflow for studen
 
 ```bash
 npm install
+```
+
+Copy `.env.example` to `.env` and configure a strong, unique `JWT_SECRET` and `PORT=5000`. `MONGODB_URI` may be configured for the connection attempt, but feature controllers currently use the in-memory store rather than MongoDB-backed models.
+
+Start the local server:
+
+```bash
 npm run dev
 ```
 
-Production start:
+Or use the production start script:
 
 ```bash
 npm start
 ```
 
-Default URL: `http://localhost:5000`
+Open `http://localhost:5000`. **Important:** feature data is process-local and resets on restart; do not use real student/counseling data.
 
 ## Health Check Endpoint
 
@@ -100,11 +107,13 @@ EduConnect/
 - Security middleware layering for student-facing platform hardening
 - Workflow-first feature design for education support use-cases
 
-## Status
+## Status and readiness
 
-- Current state: Active development-ready codebase
-- Code organization: Modular and extendable
-- Documentation style: Professional project-grade structure
+- Current state: Full-stack learning/prototype codebase; source reviewed.
+- Feature data uses in-memory arrays/maps and resets when the server process restarts; the configured Mongoose connection is not used by feature controllers for persistence.
+- Important security and workflow gaps remain; this project is **not production-ready for real student or counseling data**.
+- No automated test suite was found; `npm test` is a placeholder.
+- Production backend deployment and end-to-end runtime verification are not established.
 
 ## Security Notes
 
@@ -121,7 +130,7 @@ EduConnect/
 
 ## License and Contact
 
-- License: Add repository license file if publishing externally
+- License: No standalone LICENSE file was found in the source review; no license grant is asserted here.
 - Maintainer: Syed Muhammad Ali Naqvi
 - GitHub: https://github.com/AliShah1029384756
 
