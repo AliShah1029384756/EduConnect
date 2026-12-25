@@ -8,13 +8,13 @@ const resetTokens = new Map();
 function signToken(user) {
   return jwt.sign(
     { id: user._id, email: user.email, role: user.role, name: user.name },
-    process.env.JWT_SECRET || 'dev-secret',
+    process.env.JWT_SECRET,
     { expiresIn: '8h' }
   );
 }
 
 const signUp = asyncHandler(async (req, res) => {
-  const { name, email, password, role } = req.body || {};
+  const { name, email, password } = req.body || {};
 
   if (!name || !email || !password) {
     return res.status(400).json({ message: 'name, email and password are required' });
@@ -26,7 +26,7 @@ const signUp = asyncHandler(async (req, res) => {
     return res.status(409).json({ message: 'Email already registered' });
   }
 
-  const safeRole = role === 'counselor' ? 'counselor' : 'student';
+  const safeRole = 'student';
   const user = {
     _id: createId('u'),
     name: String(name).trim(),
@@ -119,7 +119,7 @@ const checkToken = asyncHandler(async (req, res) => {
   }
 
   try {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET || 'dev-secret');
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
     const expiryMs = decoded.exp * 1000 - Date.now();
     return res.status(200).json({
       valid: true,
