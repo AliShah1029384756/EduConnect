@@ -65,7 +65,7 @@ These are source-present workflow areas, not evidence of complete persistence, p
 npm install
 ```
 
-Copy `.env.example` to `.env` and configure a strong, unique `JWT_SECRET` and `PORT=5000`. `MONGODB_URI` may be configured for the connection attempt, but feature controllers currently use the in-memory store rather than MongoDB-backed models.
+Copy `.env.example` to `.env`, set a unique `JWT_SECRET` of at least 32 characters, and set `PORT=5000`. To bootstrap an initial administrator, set both `EDUCONNECT_ADMIN_EMAIL` and a unique `EDUCONNECT_ADMIN_PASSWORD` of at least 12 characters. `MONGODB_URI` may be configured for the connection attempt, but feature controllers currently use the in-memory store rather than MongoDB-backed models.
 
 Start the local server:
 
@@ -113,15 +113,16 @@ EduConnect/
 
 - Current state: Full-stack learning/prototype codebase; source reviewed.
 - Feature data uses in-memory arrays/maps and resets when the server process restarts; the configured Mongoose connection is not used by feature controllers for persistence.
-- Important security and workflow gaps remain; this project is **not production-ready for real student or counseling data**.
+- Important security and workflow gaps remain; this project is **not production-ready for real student or counseling data**. The hard-coded admin account, public counselor self-registration and JWT fallback have been addressed in the security remediation branch; persistence, authorization coverage, uploads, email/reset flow and other gaps still require work.
 - No automated test suite was found; `npm test` is a placeholder.
 - Production backend deployment and end-to-end runtime verification are not established.
 
 ## Security Notes
 
-- Keep credentials in `.env` only
-- Never commit production secrets
-- Validate role/auth middleware before deployment
+- Keep all credentials in `.env` or the deployment secret store; never commit real secrets.
+- Configure a strong `JWT_SECRET` (32+ characters) before startup.
+- Configure both `EDUCONNECT_ADMIN_EMAIL` and `EDUCONNECT_ADMIN_PASSWORD` to bootstrap the first administrator; do not reuse demo credentials.
+- Public registration creates student accounts only; an authenticated administrator grants counselor access.
 
 ## Useful References
 
@@ -147,8 +148,8 @@ EduConnect/
 The source audit has clarified several important implementation boundaries that were not explicit enough in the earlier README:
 
 - `app.js` attempts a Mongoose connection when `MONGODB_URI` is configured, but feature controllers import `db` from `utils/store.js`. That module contains in-memory arrays/maps; no Mongoose models or database-backed feature queries were found. **Users, posts, sessions, bookmarks and tracker entries are not persisted in MongoDB and reset when the process restarts.**
-- Authentication uses bcryptjs and JWT bearer tokens (8-hour expiry). The auth controller and middleware fall back to the literal `dev-secret` if `JWT_SECRET` is missing.
-- Public signup allows the user to select the counselor role without approval. A seeded admin account with hard-coded credentials exists in `utils/store.js`; remove and rotate it before deployment.
+- Authentication uses bcryptjs and JWT bearer tokens (8-hour expiry). The server now refuses to start unless `JWT_SECRET` is configured with at least 32 characters; signing and verification no longer use a hard-coded fallback.
+- Public signup now assigns the `student` role only. Counselor/admin access must be granted by an administrator. The hard-coded demo administrator has been removed; an initial admin is created only when both `EDUCONNECT_ADMIN_EMAIL` and `EDUCONNECT_ADMIN_PASSWORD` are configured.
 - Nodemailer is declared but no transporter/send operation exists. Mail routes/controllers return placeholder messages. Forgot-password creates a process-local reset token but neither returns nor emails it, while the UI claims a reset link was sent.
 - Multer limits uploads to 5 MB but does not validate MIME/content type; uploads are stored in the publicly served `public/uploads` directory.
 - CORS is configured without an explicit origin allowlist. Some frontend modules render content through `innerHTML`; perform a complete output-encoding review.
